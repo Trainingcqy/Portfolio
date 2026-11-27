@@ -6,9 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="color-scheme" content="light dark">
     <title>Overview | Trainingcqy</title>
-    <meta name="description" content="Trainingcqy 的个人主页，展示项目、工程能力与摄影作品">
+    <meta name="description" content="Trainingcqy 的个人主页">
     <meta property="og:title" content="Overview | Trainingcqy">
-    <meta property="og:description" content="Trainingcqy 的个人主页，展示项目、工程能力与摄影作品">
+    <meta property="og:description" content="Trainingcqy 的个人主页">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://trainingcqy.com/">
     <link rel="canonical" href="https://trainingcqy.com/">
@@ -16,15 +16,43 @@
     <link rel="apple-touch-icon" href="img/favicon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Newsreader:wght@500&family=Roboto:wght@400;500;700&display=swap"
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,600&family=Noto+Sans+SC:wght@400;500;700&display=swap"
         rel="stylesheet">
     <link rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=dark_mode,home,light_mode,photo_library&display=swap" />
     <link rel="stylesheet" href="style.css">
+    <script>
+        (function () {
+            let theme = "";
+            try {
+                theme = localStorage.getItem("theme");
+            } catch {
+                theme = "";
+            }
+            if (theme !== "dark" && theme !== "light") {
+                theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+            }
+            document.documentElement.dataset.theme = theme;
+            document.documentElement.style.colorScheme = theme;
+        })();
+    </script>
 
     <style>
-        .topbar {
-            background-color: transparent;
+        :root {
+            --rain-veil: rgba(84, 104, 128, 0.28);
+            --rain-drop: 70, 90, 115;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]) {
+                --rain-veil: rgba(10, 25, 47, 0.4);
+                --rain-drop: 174, 194, 224;
+            }
+        }
+
+        :root[data-theme="dark"] {
+            --rain-veil: rgba(10, 25, 47, 0.4);
+            --rain-drop: 174, 194, 224;
         }
 
         .main-content {
@@ -40,16 +68,9 @@
             z-index: 10;
         }
 
-        .center-group {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            transform: translateY(-68px);
-        }
-
         .profile-section {
             text-align: center;
-            margin-bottom: 26px;
+            transform: translateY(-100px);
         }
 
         .avatar {
@@ -84,60 +105,6 @@
             cursor: pointer;
         }
 
-        .action-grid {
-            display: flex;
-            gap: 10px;
-            flex-wrap: nowrap;
-            justify-content: center;
-            width: 100%;
-            overflow-x: auto;
-            padding-bottom: 4px;
-        }
-
-        .chip {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 8px 16px;
-            background-color: var(--surface-color);
-            border: 1px solid var(--chip-border);
-            border-radius: 8px;
-            text-decoration: none;
-            color: var(--text-secondary);
-            font-weight: 500;
-            font-size: 13px;
-            white-space: nowrap;
-            transition: transform 0.1s;
-            cursor: pointer;
-            font-family: 'Roboto', 'Microsoft YaHei', sans-serif;
-            line-height: 1;
-        }
-
-        .chip .material-symbols-outlined {
-            font-size: 18px;
-            margin-right: 8px;
-            color: var(--primary-blue);
-            display: block;
-        }
-
-        .chip span:not(.material-symbols-outlined) {
-            position: relative;
-            top: 1px;
-        }
-
-        @media (hover: hover) and (pointer: fine) {
-            .chip:hover {
-                background-color: var(--hover-color);
-                border-color: var(--text-secondary);
-                box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
-            }
-        }
-
-        .chip:active {
-            background-color: var(--active-color);
-            transform: scale(0.96);
-        }
-
         #particleCanvas {
             position: fixed;
             top: 0;
@@ -146,7 +113,23 @@
             height: 100%;
             z-index: 0;
             pointer-events: none;
-            background: var(--bg-color);
+        }
+
+        #rainVeil {
+            position: fixed;
+            inset: 0;
+            z-index: 9997;
+            pointer-events: none;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 2s ease, visibility 2s;
+            background: var(--rain-veil);
+            backdrop-filter: blur(4px);
+        }
+
+        #rainVeil.active {
+            opacity: 1;
+            visibility: visible;
         }
 
         #rainCanvas {
@@ -157,16 +140,6 @@
             height: 100%;
             z-index: 9998;
             pointer-events: none;
-            opacity: 0;
-            visibility: hidden;
-            transition: opacity 3s ease, visibility 3s;
-            background: rgba(10, 25, 47, 0.4);
-            backdrop-filter: blur(4px);
-        }
-
-        #rainCanvas.active {
-            opacity: 1;
-            visibility: visible;
         }
 
         @media (max-width: 768px) {
@@ -174,10 +147,6 @@
                 padding: 20px;
                 padding-top: 12vh;
                 padding-bottom: 80px;
-            }
-
-            .action-grid {
-                flex-wrap: wrap;
             }
         }
     </style>
@@ -188,45 +157,26 @@
     <canvas id="particleCanvas"></canvas>
 
     <nav class="topbar">
-        <div class="logo-area">
-            <span>Trainingcqy</span>
-        </div>
-        <a href="#" class="nav-item active"><span class="material-symbols-outlined">home</span>首页</a>
-        <a href="projects.html" class="nav-item"><span class="material-symbols-outlined">folder_open</span>项目</a>
-        <a href="gallery.html" class="nav-item"><span class="material-symbols-outlined">photo_library</span>摄影</a>
+        <a class="logo-area" href="index.html">Trainingcqy</a>
+        <a href="#" class="nav-item active">首页</a>
+        <a href="gallery.html" class="nav-item">摄影</a>
     </nav>
 
+    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换深色模式" aria-pressed="false">
+        <span class="material-symbols-outlined"></span>
+    </button>
+
     <main class="main-content">
-        <div class="center-group">
+        <div class="profile-section">
+            <a href="javascript:void(0);" onclick="toggleRain()" style="text-decoration: none;">
+                <img src="img/avatar.webp"
+                    onerror="this.src='https://ui-avatars.com/api/?name=TC&background=0b57d0&color=fff'"
+                    alt="Avatar" class="avatar">
+            </a>
 
-            <div class="profile-section">
-                <a href="javascript:void(0);" onclick="toggleRain()" style="text-decoration: none;">
-                    <img src="img/avatar.webp"
-                        onerror="this.src='https://ui-avatars.com/api/?name=TC&background=0b57d0&color=fff'"
-                        alt="Avatar" class="avatar">
-                </a>
-
-                <h1 class="user-name">
-                    <a href="visuals.html" class="secret-link">Trainingcqy</a>
-                </h1>
-            </div>
-
-            <div class="action-grid">
-                <a href="https://dashboard.trainingcqy.com/" target="_blank" class="chip">
-                    <span class="material-symbols-outlined">monitoring</span>科技前沿
-                </a>
-                <a href="https://agent.trainingcqy.com/subscribe/" target="_blank" class="chip">
-                    <span class="material-symbols-outlined">newsmode</span>日报订阅
-                </a>
-                <a href="https://agent.trainingcqy.com/" target="_blank" class="chip">
-                    <span class="material-symbols-outlined">smart_toy</span>新闻分析
-                </a>
-                <a id="contact-btn" onclick="copyEmail()" class="chip" style="cursor: pointer;">
-                    <span class="material-symbols-outlined">mail</span>
-                    <span id="email-label">联系</span>
-                </a>
-            </div>
-
+            <h1 class="user-name">
+                <a href="visuals.html" class="secret-link">Trainingcqy</a>
+            </h1>
         </div>
     </main>
 
@@ -235,19 +185,17 @@
             <div class="icon-container"><span class="material-symbols-outlined">home</span></div>
             <span>首页</span>
         </a>
-        <a href="projects.html" class="bottom-nav-item">
-            <div class="icon-container"><span class="material-symbols-outlined">folder_open</span></div>
-            <span>项目</span>
-        </a>
         <a href="gallery.html" class="bottom-nav-item">
             <div class="icon-container"><span class="material-symbols-outlined">photo_library</span></div>
             <span>摄影</span>
         </a>
     </nav>
 
+    <div id="rainVeil"></div>
     <canvas id="rainCanvas"></canvas>
     <audio id="bgm" loop preload="none"></audio>
 
+    <script src="theme.js"></script>
     <script>
         function clearActiveStates() {
             document.body.style.visibility = 'hidden';
@@ -256,7 +204,7 @@
         }
 
         window.addEventListener('pageshow', function (e) {
-            const interactiveElements = document.querySelectorAll('a, button, .chip, .bottom-nav-item');
+            const interactiveElements = document.querySelectorAll('a, button, .bottom-nav-item');
             interactiveElements.forEach(el => el.blur());
 
             if (e.persisted) {
@@ -270,83 +218,242 @@
             }
         });
 
-        function copyEmail() {
-            const btn = document.getElementById('contact-btn');
-            const label = document.getElementById('email-label');
-            const email = "trainingcqy@gmail.com";
-            const originalText = "联系";
-
-            navigator.clipboard.writeText(email).then(() => {
-                label.innerText = "已复制";
-                label.style.color = "#0b57d0";
-
-                setTimeout(() => {
-                    label.innerText = originalText;
-                    label.style.color = "";
-                    const newBtn = btn.cloneNode(true);
-                    btn.parentNode.replaceChild(newBtn, btn);
-                    document.getElementById('contact-btn').onclick = copyEmail;
-                }, 1050);
-
-            }).catch(err => {
-                console.error(err);
-                window.location.href = "mailto:" + email;
-            });
+        function canvasDpr() {
+            return Math.min(window.devicePixelRatio || 1, 2);
         }
 
-        const canvas = document.getElementById('rainCanvas');
-        const ctx = canvas.getContext('2d');
+        const rainCanvas = document.getElementById('rainCanvas');
+        const rainVeil = document.getElementById('rainVeil');
+        const rctx = rainCanvas.getContext('2d');
         const audio = document.getElementById('bgm');
 
         const TARGET_VOLUME = 0.6;
+        const RAMP_MS = 2000;
+        const FADE_MS = 2000;
+        const WIND = 0.1;
+        const GUSTS = [{ amp: 0.06, ms: 9100, phase: 0 }, { amp: 0.035, ms: 3700, phase: 1.3 }];
+        const JITTER = 0.025;
+        const MAX_SLANT = WIND + GUSTS.reduce((sum, gust) => sum + gust.amp, 0) + JITTER;
+        const SWELL = 0.15;
+        const SWELL_MS = 11300;
+        const GROUND_BAND = 0.12;
+        const GRAVITY = 1300;
+        const STREAK_ALPHA = [0.35, 0.85, 1, 0.8];
+        const GLINT_SHARE = 0.18;
+        const GLINT_GAIN = 1.7;
+        const RIPPLE_FADE = [0.9, 0.55, 0.25];
+        const LAYERS = [
+            { density: 420, speed: 360, len: 7, width: 0.6, alpha: 0.18, profile: [0.75] },
+            { density: 260, speed: 620, len: 16, width: 0.8, alpha: 0.38, profile: [0.55, 0.95], ground: [0.55, 1], ripple: { chance: 0.5, radius: 3, life: 0.25 } },
+            { density: 130, speed: 1000, len: 34, width: 1.1, alpha: 0.62, ground: [0, 0.55], ripple: { chance: 1, radius: 7, life: 0.35 }, beads: { chance: 0.6, count: 2, speed: 0.8 } },
+            { density: 22, speed: 1900, len: 90, width: 1.6, alpha: 0.16, passes: [{ width: 2.6, alpha: 0.45 }, { width: 1, alpha: 1 }] },
+        ];
+        LAYERS.forEach(layer => {
+            layer.profile = layer.profile || STREAK_ALPHA;
+            layer.passes = layer.passes || [{ width: 1, alpha: 1 }];
+            layer.drops = [];
+            layer.active = 0;
+        });
 
-        let rainAnimationId;
-        let stopTimeoutId;
-        let fadeInterval;
-        let drops = [];
+        let rainW = 0;
+        let rainH = 0;
+        let raining = false;
+        let rampStart = 0;
+        let rainId = 0;
+        let rainLast = 0;
+        let fadeTimer = 0;
+        let ripples = [];
+        let beads = [];
+        let rainColors = [];
 
-        class Drop {
-            constructor() { this.reset(true); }
-            reset(initial = false) {
-                this.x = Math.random() * canvas.width;
-                this.y = initial ? Math.random() * canvas.height : Math.random() * -100;
-                this.z = Math.random();
-                this.speed = (this.z * 6) + 6;
-                this.len = (this.z * 7) + 7;
-                this.width = (this.z * 0.75) + 0.7;
-                this.opacity = (this.z * 0.65) + 0.6;
-                this.vx = (this.z * 0.5) + 0.5;
-            }
-            fall() {
-                this.x += this.vx;
-                this.y += this.speed;
-                if (this.y > canvas.height || this.x > canvas.width) this.reset();
-            }
-            draw() {
-                ctx.beginPath();
-                ctx.moveTo(this.x, this.y);
-                ctx.lineTo(this.x + this.vx, this.y + this.len);
-                ctx.strokeStyle = `rgba(174, 194, 224, ${this.opacity})`;
-                ctx.lineWidth = this.width;
-                ctx.lineCap = 'round';
-                ctx.stroke();
+        function buildRainColors() {
+            const rgb = getComputedStyle(document.documentElement).getPropertyValue('--rain-drop').trim();
+            const rgba = a => `rgba(${rgb}, ${Math.min(1, a).toFixed(3)})`;
+            rainColors = LAYERS.map(layer => ({
+                streaks: layer.passes.map(pass => [1, GLINT_GAIN].map(gain => layer.profile.map(a => rgba(layer.alpha * pass.alpha * gain * a)))),
+                ripples: RIPPLE_FADE.map(a => rgba(layer.alpha * a)),
+                solid: rgba(layer.alpha),
+            }));
+        }
+
+        function fitRain() {
+            const dpr = canvasDpr();
+            rainW = window.innerWidth;
+            rainH = window.innerHeight;
+            rainCanvas.width = Math.round(rainW * dpr);
+            rainCanvas.height = Math.round(rainH * dpr);
+            rctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            for (const layer of LAYERS) {
+                const count = Math.round(layer.density * rainW / 1000);
+                while (layer.drops.length < count) layer.drops.push({ on: false });
+                layer.drops.length = count;
             }
         }
 
-        function initDrops() {
-            drops = [];
-            const dropCount = Math.floor(window.innerWidth / 1.5);
-            for (let i = 0; i < dropCount; i++) drops.push(new Drop());
+        function spawnDrop(drop, layer) {
+            const drift = MAX_SLANT * rainH;
+            drop.on = true;
+            drop.v = layer.speed * (0.85 + Math.random() * 0.3);
+            drop.len = layer.len * (0.85 + Math.random() * 0.3);
+            drop.jitter = (Math.random() * 2 - 1) * JITTER;
+            drop.glint = Math.random() < GLINT_SHARE;
+            drop.x = Math.random() * (rainW + drift) - drift;
+            drop.y = -drop.len - Math.random() * 40;
+            drop.ground = layer.ground
+                ? rainH * (1 - GROUND_BAND * (layer.ground[0] + Math.random() * (layer.ground[1] - layer.ground[0])))
+                : rainH + drop.len;
         }
 
-        function animateRain() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            drops.forEach(drop => { drop.fall(); drop.draw(); });
-            rainAnimationId = requestAnimationFrame(animateRain);
+        function impact(x, y, layer, index) {
+            if (layer.ripple && Math.random() < layer.ripple.chance) {
+                ripples.push({ x, y, age: 0, life: layer.ripple.life, radius: layer.ripple.radius, layer: index });
+            }
+            if (!layer.beads || Math.random() >= layer.beads.chance) return;
+            for (let i = 0; i < layer.beads.count; i++) {
+                const vy = -(90 + Math.random() * 130) * layer.beads.speed;
+                beads.push({
+                    x, y, vy,
+                    vx: (Math.random() * 2 - 1) * 110 * layer.beads.speed,
+                    age: 0,
+                    life: -2 * vy / GRAVITY,
+                    size: layer.width * 1.2,
+                    layer: index,
+                });
+            }
+        }
+
+        // Each streak segment is its own small path: one path holding every drop spans the whole canvas,
+        // and Chrome's GPU raster then drops to single-digit frame rates on a 2x desktop screen.
+        function drawLayer(layer, index, wind) {
+            const steps = layer.profile.length;
+            layer.passes.forEach((pass, p) => {
+                rctx.lineWidth = layer.width * pass.width;
+                for (let g = 0; g < 2; g++) {
+                    for (let s = 0; s < steps; s++) {
+                        const from = s / steps;
+                        const to = (s + 1) / steps;
+                        rctx.strokeStyle = rainColors[index].streaks[p][g][s];
+                        for (const drop of layer.drops) {
+                            if (!drop.on || drop.glint !== (g === 1)) continue;
+                            const dx = (wind + drop.jitter) * drop.len;
+                            const tailX = drop.x - dx;
+                            const tailY = drop.y - drop.len;
+                            rctx.beginPath();
+                            rctx.moveTo(tailX + dx * from, tailY + drop.len * from);
+                            rctx.lineTo(tailX + dx * to, tailY + drop.len * to);
+                            rctx.stroke();
+                        }
+                    }
+                }
+            });
+        }
+
+        function stepRipples(dt) {
+            let kept = 0;
+            for (const ripple of ripples) {
+                ripple.age += dt;
+                if (ripple.age < ripple.life) ripples[kept++] = ripple;
+            }
+            ripples.length = kept;
+            LAYERS.forEach((layer, index) => {
+                if (!layer.ripple) return;
+                rctx.lineWidth = layer.width;
+                RIPPLE_FADE.forEach((_, bucket) => {
+                    rctx.strokeStyle = rainColors[index].ripples[bucket];
+                    for (const ripple of ripples) {
+                        if (ripple.layer !== index) continue;
+                        const t = ripple.age / ripple.life;
+                        if (Math.min(RIPPLE_FADE.length - 1, Math.floor(t * RIPPLE_FADE.length)) !== bucket) continue;
+                        const rx = ripple.radius * (1 - (1 - t) * (1 - t));
+                        rctx.beginPath();
+                        rctx.ellipse(ripple.x, ripple.y, rx, rx * 0.3, 0, 0, 2 * Math.PI);
+                        rctx.stroke();
+                    }
+                });
+            });
+            return kept;
+        }
+
+        function stepBeads(dt) {
+            let kept = 0;
+            for (const bead of beads) {
+                bead.age += dt;
+                if (bead.age >= bead.life) continue;
+                bead.vy += GRAVITY * dt;
+                bead.x += bead.vx * dt;
+                bead.y += bead.vy * dt;
+                rctx.globalAlpha = 1 - bead.age / bead.life;
+                rctx.fillStyle = rainColors[bead.layer].solid;
+                rctx.fillRect(bead.x, bead.y, bead.size, bead.size);
+                beads[kept++] = bead;
+            }
+            beads.length = kept;
+            rctx.globalAlpha = 1;
+            return kept;
+        }
+
+        function rainFrame(now) {
+            const dt = Math.max(0, Math.min(0.05, (now - rainLast) / 1000));
+            rainLast = now;
+            const t = raining ? Math.max(0, Math.min(1, (now - rampStart) / RAMP_MS)) : 0;
+            const swell = 1 - SWELL * (0.5 + 0.5 * Math.sin(now / SWELL_MS * 2 * Math.PI));
+            const intensity = t * t * (3 - 2 * t) * swell;
+            const wind = GUSTS.reduce((sum, gust) => sum + gust.amp * Math.sin(now / gust.ms * 2 * Math.PI + gust.phase), WIND);
+            let alive = 0;
+
+            rctx.clearRect(0, 0, rainW, rainH);
+            LAYERS.forEach((layer, index) => {
+                let need = Math.floor(intensity * layer.drops.length) - layer.active;
+                let active = 0;
+                for (const drop of layer.drops) {
+                    if (!drop.on) {
+                        if (need <= 0) continue;
+                        spawnDrop(drop, layer);
+                        need--;
+                    }
+                    drop.y += drop.v * dt;
+                    drop.x += (wind + drop.jitter) * drop.v * dt;
+                    if (drop.y >= drop.ground) {
+                        impact(drop.x, drop.ground, layer, index);
+                        if (need < 0) {
+                            drop.on = false;
+                            need++;
+                            continue;
+                        }
+                        spawnDrop(drop, layer);
+                    }
+                    active++;
+                }
+                layer.active = active;
+                alive += active;
+                drawLayer(layer, index, wind);
+            });
+            alive += stepRipples(dt);
+            alive += stepBeads(dt);
+
+            if (!raining && alive === 0) {
+                rainId = 0;
+                return;
+            }
+            rainId = requestAnimationFrame(rainFrame);
+        }
+
+        // iOS ignores volume writes, so the fade runs on time and ends in pause() whatever volume reads back.
+        function fadeAudio(to, done) {
+            clearInterval(fadeTimer);
+            const from = audio.volume;
+            const start = performance.now();
+            fadeTimer = setInterval(() => {
+                const t = Math.min(1, (performance.now() - start) / FADE_MS);
+                audio.volume = from + (to - from) * t;
+                if (t < 1) return;
+                clearInterval(fadeTimer);
+                if (done) done();
+            }, 50);
         }
 
         function toggleRain() {
-            if (canvas.classList.contains('active')) {
+            if (raining) {
                 stopRain();
             } else {
                 startRain();
@@ -354,78 +461,90 @@
         }
 
         function startRain() {
-            if (window.particleSystem) window.particleSystem.hide();
+            if (window.particleSystem) window.particleSystem.fadeOut(RAMP_MS);
 
-            if (stopTimeoutId) clearTimeout(stopTimeoutId);
-
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-
-            if (!rainAnimationId) {
-                initDrops();
-                animateRain();
+            raining = true;
+            rampStart = performance.now();
+            rainVeil.classList.add('active');
+            if (!rainId) {
+                fitRain();
+                rainLast = rampStart;
+                rainId = requestAnimationFrame(rainFrame);
             }
-            canvas.classList.add('active');
 
             if (!audio.src) {
                 audio.src = "music/Rain after Summer.mp3";
             }
-
-            if (fadeInterval) clearInterval(fadeInterval);
-            audio.volume = TARGET_VOLUME;
+            if (audio.paused) audio.volume = 0;
             audio.play().catch(() => { });
+            fadeAudio(TARGET_VOLUME);
         }
 
         function stopRain() {
-            canvas.classList.remove('active');
+            raining = false;
+            rainVeil.classList.remove('active');
 
             if (window.particleSystem) window.particleSystem.burst();
 
-            if (fadeInterval) clearInterval(fadeInterval);
-
-            fadeInterval = setInterval(() => {
-                if (audio.volume > 0.01) {
-                    audio.volume *= 0.9;
-                } else {
-                    clearInterval(fadeInterval);
-                    audio.pause();
-                    audio.currentTime = 0;
-                    audio.volume = TARGET_VOLUME;
-                }
-            }, 50);
-
-            stopTimeoutId = setTimeout(() => {
-                cancelAnimationFrame(rainAnimationId);
-                rainAnimationId = null;
-            }, 3000);
+            fadeAudio(0, () => {
+                audio.pause();
+                audio.currentTime = 0;
+            });
         }
 
+        buildRainColors();
+        new MutationObserver(buildRainColors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
         window.addEventListener('resize', () => {
-            if (canvas.classList.contains('active')) {
-                canvas.width = window.innerWidth;
-                canvas.height = window.innerHeight;
-                initDrops();
-            }
+            if (rainId) fitRain();
         });
 
         (function () {
             const pCanvas = document.getElementById('particleCanvas');
             const pCtx = pCanvas.getContext('2d');
 
-            let pW, pH, pCx, pCy;
-            let pMouseX = 0, pMouseY = 0;
-            let pRotX = 0, pRotY = 0;
+            let pW, pH, pCx, pCy, pDpr;
+            let pPointerX = null, pPointerY = null;
+            let pTargetYaw = 0, pTargetPitch = 0;
+            let pYaw = 0, pYawVel = 0, pPitch = 0, pPitchVel = 0;
+            let pRotY = 0;
+            let pLast = 0;
+            let fadeStart = 0, fadeMs = 0;
 
             const P_COLORS = ['#4285F4', '#EA4335', '#FBBC05', '#34A853'];
 
             const P_CFG = {
-                count: 675,
+                count: 600,
                 depth: 700,
                 safeRadius: 200,
+                spread: 0.45,
                 boundary: 1800,
                 rotSpeed: 0.00075,
-                mouseSens: 0.0005,
+                yawSens: 0.001,
+                pitchSens: 0.0005,
+                pitchLimit: 0.3,
+                maxStep: 240,
+                follow: 6,
+                driftPitch: 0.1,
+                driftMs: 24000,
+                focusBlur: 0.8,
             };
+
+            // Dots in front of the focal zone are drawn wider, fainter and softer-edged. Each softness level is a
+            // radial gradient over the unit circle, built once; the per-dot transform maps it onto the dot.
+            const P_LEVELS = 8;
+            const P_FILLS = P_COLORS.map(hex => {
+                const rgb = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(', ');
+                return Array.from({ length: P_LEVELS + 1 }, (_, level) => {
+                    if (level === 0) return hex;
+                    const hard = 1 - level / P_LEVELS * P_CFG.focusBlur;
+                    const fill = pCtx.createRadialGradient(0, 0, 0, 0, 0, 1);
+                    fill.addColorStop(0, `rgba(${rgb}, 1)`);
+                    [[0, 1], [0.25, 0.84], [0.5, 0.5], [0.75, 0.16], [1, 0]].forEach(([t, a]) =>
+                        fill.addColorStop(hard + (1 - hard) * t, `rgba(${rgb}, ${a})`));
+                    return fill;
+                });
+            });
 
             const WINDUP_MS = 350;
             const BURST_MS = 1400;
@@ -435,17 +554,31 @@
             function easeOutQuart(t) { return 1 - Math.pow(1 - t, 4); }
 
             function pResize() {
-                pW = pCanvas.width = window.innerWidth;
-                pH = pCanvas.height = window.innerHeight;
+                pDpr = canvasDpr();
+                pW = window.innerWidth;
+                pH = window.innerHeight;
+                pCanvas.width = Math.round(pW * pDpr);
+                pCanvas.height = Math.round(pH * pDpr);
+                pCtx.setTransform(pDpr, 0, 0, pDpr, 0, 0);
                 pCx = pW / 2; pCy = pH / 2;
             }
             window.addEventListener('resize', pResize);
             pResize();
 
-            document.addEventListener('mousemove', e => {
-                pMouseX = e.clientX - pCx;
-                pMouseY = e.clientY - pCy;
+            // Mouse movement nudges the target angles, so leaving or re-entering the window moves nothing.
+            document.addEventListener('pointermove', e => {
+                if (e.pointerType !== 'mouse') return;
+                const dx = pPointerX === null ? 0 : e.clientX - pPointerX;
+                const dy = pPointerY === null ? 0 : e.clientY - pPointerY;
+                pPointerX = e.clientX;
+                pPointerY = e.clientY;
+                if (Math.abs(dx) > P_CFG.maxStep || Math.abs(dy) > P_CFG.maxStep) return;
+                pTargetYaw += dx * P_CFG.yawSens;
+                pTargetPitch = Math.max(-P_CFG.pitchLimit, Math.min(P_CFG.pitchLimit, pTargetPitch + dy * P_CFG.pitchSens));
             });
+            function forgetPointer() { pPointerX = null; pPointerY = null; }
+            document.addEventListener('mouseout', e => { if (!e.relatedTarget) forgetPointer(); });
+            window.addEventListener('blur', forgetPointer);
 
             class Particle {
                 constructor() { this.spawnBurst(); }
@@ -454,7 +587,7 @@
                     const u = Math.random(), v = Math.random();
                     const theta = 2 * Math.PI * u;
                     const phi = Math.acos(2 * v - 1);
-                    const r = P_CFG.safeRadius + Math.pow(Math.random(), 0.6) * (P_CFG.boundary - P_CFG.safeRadius) * 0.55;
+                    const r = P_CFG.safeRadius + Math.pow(Math.random(), 0.6) * (P_CFG.boundary - P_CFG.safeRadius) * P_CFG.spread;
                     this.fx = r * Math.sin(phi) * Math.cos(theta);
                     this.fy = r * Math.sin(phi) * Math.sin(theta);
                     this.fz = r * Math.cos(phi);
@@ -472,7 +605,7 @@
                     const u = Math.random(), v = Math.random();
                     const theta = 2 * Math.PI * u;
                     const phi = Math.acos(2 * v - 1);
-                    const r = P_CFG.safeRadius + Math.pow(Math.random(), 0.6) * (P_CFG.boundary - P_CFG.safeRadius) * 0.55;
+                    const r = P_CFG.safeRadius + Math.pow(Math.random(), 0.6) * (P_CFG.boundary - P_CFG.safeRadius) * P_CFG.spread;
                     this.x = r * Math.sin(phi) * Math.cos(theta);
                     this.y = r * Math.sin(phi) * Math.sin(theta);
                     this.z = r * Math.cos(phi);
@@ -480,25 +613,23 @@
                     this.vy = (Math.random() - 0.5) * 0.35;
                     this.vz = (Math.random() - 0.5) * 0.35;
                     this._setAppearance();
-                    this.alpha = Math.random();
+                    this.alpha = 0;
                     this.settled = true;
                 }
 
                 _setAppearance() {
-                    this.color = P_COLORS[Math.floor(Math.random() * P_COLORS.length)];
-                    this.baseLen = 3 + Math.random() * 3;
-                    this.baseThick = 2 + Math.random() * 1;
-                    this.dashAngle = Math.random() * Math.PI;
+                    this.fills = P_FILLS[Math.floor(Math.random() * P_FILLS.length)];
+                    this.radius = 0.8 + Math.random() * 0.6;
                     this.phase = Math.random() * Math.PI * 2;
                     this.phaseSpd = 0.0015 + Math.random() * 0.0025;
                 }
 
-                update(now) {
-                    this.phase += this.phaseSpd;
+                update(now, k) {
+                    this.phase += this.phaseSpd * k;
 
                     if (this.settled) {
-                        this.x += this.vx; this.y += this.vy; this.z += this.vz;
-                        if (this.alpha < 1) this.alpha = Math.min(1, this.alpha + 0.015);
+                        this.x += this.vx * k; this.y += this.vy * k; this.z += this.vz * k;
+                        if (this.alpha < 1) this.alpha = Math.min(1, this.alpha + 0.015 * k);
                         const d = Math.sqrt(this.x ** 2 + this.y ** 2 + this.z ** 2);
                         if (d > P_CFG.boundary) this.spawn();
                         return;
@@ -516,87 +647,89 @@
                     if (t >= 1) this.settled = true;
                 }
 
-                draw(rX, rY) {
-                    if (this.alpha < 0.01) return;
-
-                    const cY = Math.cos(rY), sY = Math.sin(rY);
+                project(cX, sX, cY, sY) {
                     const x1 = this.x * cY - this.z * sY;
                     const z1 = this.z * cY + this.x * sY;
-                    const cX = Math.cos(rX), sX = Math.sin(rX);
-                    const y1 = this.y * cX - z1 * sX;
-                    const z2 = z1 * cX + this.y * sX;
+                    const y2 = this.y * cX - z1 * sX;
+                    this.z2 = z1 * cX + this.y * sX;
+                    this.scale = P_CFG.depth / (P_CFG.depth + this.z2);
+                    this.sx = pCx + x1 * this.scale;
+                    this.sy = pCy + y2 * this.scale;
+                }
 
-                    const scale = P_CFG.depth / (P_CFG.depth + z2);
-                    if (scale < 0 || scale > 8) return;
-
-                    const sx = pCx + x1 * scale;
-                    const sy = pCy + y1 * scale;
+                draw(fade) {
+                    const scale = this.scale;
+                    if (this.alpha < 0.01 || scale <= 0 || scale >= 8) return;
 
                     const depthFade = Math.max(0, Math.min(1,
-                        (P_CFG.boundary * 0.9 - Math.abs(z2)) / (P_CFG.boundary * 0.9)
+                        (P_CFG.boundary * 0.9 - Math.abs(this.z2)) / (P_CFG.boundary * 0.9)
                     ));
                     const depthBright = Math.min(1, scale * 0.85 + 0.15);
+                    const nearFade = Math.min(1, (8 - scale) / 3);
                     const breath = 0.8 + Math.sin(this.phase) * 0.2;
-                    const finalAlpha = this.alpha * depthFade * depthBright * breath;
+                    const defocus = Math.max(0, Math.min(1, (scale - 1.5) / 1.5));
+                    const grow = 1 + P_CFG.focusBlur * defocus;
+                    const finalAlpha = this.alpha * depthFade * depthBright * nearFade * breath * fade / grow;
                     if (finalAlpha < 0.02) return;
 
-                    const len = this.baseLen * breath * scale;
-                    const thick = this.baseThick * scale;
-                    if (len < 0.5) return;
-
-                    pCtx.save();
-                    pCtx.translate(sx, sy);
-                    pCtx.rotate(this.dashAngle);
+                    const r = Math.max(0.5, this.radius * scale * grow) * pDpr;
                     pCtx.globalAlpha = finalAlpha;
-                    pCtx.fillStyle = this.color;
-
-                    const hw = len / 2, hh = Math.max(thick / 2, 0.6);
+                    pCtx.fillStyle = this.fills[Math.round(defocus * P_LEVELS)];
+                    pCtx.setTransform(r, 0, 0, r, this.sx * pDpr, this.sy * pDpr);
                     pCtx.beginPath();
-                    if (hw > hh) {
-                        pCtx.moveTo(-hw + hh, -hh);
-                        pCtx.lineTo(hw - hh, -hh);
-                        pCtx.arc(hw - hh, 0, hh, -Math.PI / 2, Math.PI / 2);
-                        pCtx.lineTo(-hw + hh, hh);
-                        pCtx.arc(-hw + hh, 0, hh, Math.PI / 2, -Math.PI / 2);
-                    } else {
-                        pCtx.arc(0, 0, hh, 0, Math.PI * 2);
-                    }
-                    pCtx.closePath();
+                    pCtx.arc(0, 0, 1, 0, 2 * Math.PI);
                     pCtx.fill();
-                    pCtx.restore();
                 }
             }
 
             const particles = Array.from({ length: P_CFG.count }, () => new Particle());
+            const drawOrder = particles.slice();
 
             function pAnimate(now) {
                 if (!introStart) introStart = now;
+                // Motion constants are tuned per 60 Hz frame; k scales them to the time since the last frame.
+                const k = pLast ? Math.min(3, (now - pLast) / (1000 / 60)) : 1;
+                pLast = now;
+                const fade = fadeStart ? Math.min(1, 1 - (now - fadeStart) / fadeMs) : 1;
 
                 pCtx.clearRect(0, 0, pW, pH);
+                if (fade <= 0) {
+                    pReqId = null;
+                    return;
+                }
 
-                pRotY += P_CFG.rotSpeed;
-                pRotX += (pMouseY * P_CFG.mouseSens - pRotX) * 0.05;
-                const finalRY = pRotY + pMouseX * P_CFG.mouseSens * 2;
+                // Critically damped springs keep the angular velocity continuous, so a new target never starts with a jump.
+                const dt = k / 60;
+                const w = P_CFG.follow;
+                pYawVel += (w * w * (pTargetYaw - pYaw) - 2 * w * pYawVel) * dt;
+                pYaw += pYawVel * dt;
+                pPitchVel += (w * w * (pTargetPitch - pPitch) - 2 * w * pPitchVel) * dt;
+                pPitch += pPitchVel * dt;
+                pRotY += P_CFG.rotSpeed * k;
 
-                for (const p of particles) { p.update(now); p.draw(pRotX, finalRY); }
+                const rY = pRotY + pYaw;
+                const rX = pPitch + P_CFG.driftPitch * Math.sin(now / P_CFG.driftMs * 2 * Math.PI);
+                const cX = Math.cos(rX), sX = Math.sin(rX), cY = Math.cos(rY), sY = Math.sin(rY);
+                for (const p of particles) { p.update(now, k); p.project(cX, sX, cY, sY); }
+                drawOrder.sort((a, b) => b.z2 - a.z2);
+                for (const p of drawOrder) p.draw(fade);
+                pCtx.setTransform(pDpr, 0, 0, pDpr, 0, 0);
 
                 pReqId = requestAnimationFrame(pAnimate);
             }
 
             window.particleSystem = {
-                hide: function () {
-                    if (pReqId) {
-                        cancelAnimationFrame(pReqId);
-                        pReqId = null;
-                    }
-                    pCtx.clearRect(0, 0, pW, pH);
+                fadeOut: function (ms) {
+                    if (!pReqId || fadeStart) return;
+                    fadeStart = performance.now();
+                    fadeMs = ms;
                 },
                 burst: function () {
-                    if (!pReqId) {
-                        introStart = null;
-                        particles.forEach(p => p.spawnBurst());
-                        pReqId = requestAnimationFrame(pAnimate);
-                    }
+                    fadeStart = 0;
+                    introStart = null;
+                    pLast = 0;
+                    particles.forEach(p => p.spawnBurst());
+                    if (!pReqId) pReqId = requestAnimationFrame(pAnimate);
                 }
             };
 

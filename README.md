@@ -1,19 +1,18 @@
 # Portfolio | Trainingcqy
 
-参考 Material Design 3 风格构建的响应式个人主页，用于展示项目与摄影作品。
+响应式个人主页与摄影图库，配色、字体与导航沿用 TechNews Intelligence 的前端。
 
 **在线访问**: [https://trainingcqy.com](https://trainingcqy.com)
 
 ## 项目简介
 
-纯静态个人网站，包含主页、项目展示、摄影图库和视觉效果页，适配桌面端与移动端。
+纯静态个人网站，包含主页、摄影图库和视觉效果页，适配桌面端与移动端。
 
 ### 核心特性
 
-- **浅色/深色主题** — 通过 CSS Variables + `prefers-color-scheme` 自动适配
+- **浅色/深色主题** — 默认跟随系统，右上角可手动切换并记住选择
 - **响应式导航** — 桌面端顶部导航栏，移动端底部导航栏
 - **Canvas 粒子背景** — 首页使用 Canvas 绘制粒子效果，响应鼠标移动
-- **项目卡片** — 悬浮效果、技术栈标签、Live Demo / Source 等链接
 - **瀑布流图库** — CSS Multi-column 实现
 - **基础 SEO** — Meta Description / Open Graph / Canonical / Sitemap / Robots.txt
 - **图像处理脚本** — Python 脚本批量转 WebP + 缩放 + 增量命名
@@ -22,9 +21,9 @@
 
 | 分类 | 技术 |
 |---|---|
-| **前端核心** | HTML5, CSS3 (Flexbox / Grid / CSS Variables / Media Queries) |
-| **设计参考** | Material Design 3 风格, Google Material Symbols 图标 |
-| **字体** | Google Fonts (Roboto, Great Vibes) |
+| **前端核心** | HTML5, CSS3 (Flexbox / CSS Variables / Media Queries), JavaScript |
+| **设计参考** | TechNews Intelligence 前端, Google Material Symbols 图标 |
+| **字体** | Google Fonts (IBM Plex Sans, Noto Sans SC, Newsreader, Great Vibes) |
 | **视觉特效** | Canvas API, Three.js, Vanta.js |
 | **工程自动化** | Python 3 (Pillow) |
 | **部署托管** | Cloudflare Pages (GitOps 自动构建 + CDN) |
@@ -35,15 +34,15 @@
 ```text
 .
 ├── index.html          # 首页 — 个人概览
-├── projects.html       # 项目展示 — 卡片布局
 ├── gallery.html        # 摄影图库 — CSS 瀑布流
 ├── visuals.html        # 视觉效果 — Vanta.js Waves 动态背景
-├── style.css           # 公共样式 — CSS 变量 / 导航组件 / 响应式
+├── style.css           # 公共样式 — 主题变量 / 导航 / 主题切换 / 响应式
+├── theme.js            # 主题切换 — 记住手动选择，未选择时跟随系统
 ├── convert_img.py      # 图像处理脚本 — JPG/PNG → WebP 转换 + 缩放
 ├── img/                # 静态图片资源 (WebP 格式)
 │   ├── avatar.webp     # 头像
 │   ├── favicon.png     # 站点图标
-│   └── photo_*.webp    # 摄影作品 (26 张)
+│   └── photo_*.webp    # 摄影作品 (33 张)
 ├── music/              # 音频资源
 │   └── Rain after Summer.mp3
 ├── sitemap.xml         # 站点地图
@@ -58,13 +57,7 @@
 ```
 index.html (首页)
   ├── Canvas 粒子背景
-  ├── Rain after summer
-  └── Chip 导航 (科技前沿 / 项目 / 摄影 / 联系)
-
-projects.html (项目)
-  ├── AI-Driven Tech News Intelligence
-  ├── Personal Digital Hub
-  └── Python Alien Invasion Game
+  └── Rain after summer
 
 gallery.html (摄影)
   └── CSS Multi-column 瀑布流
