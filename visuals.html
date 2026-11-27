@@ -13,7 +13,7 @@
     <style>
       * { -webkit-tap-highlight-color: transparent; }
       body { margin: 0; overflow: hidden; background: #000; }
-      
+
       .back-btn {
         position: absolute;
         top: 20px;
@@ -36,7 +36,14 @@
         backdrop-filter: blur(5px);
       }
 
-      #vanta-canvas { width: 100vw; height: 100vh; display: block; }
+      #vanta-canvas {
+        width: 100vw;
+        height: 100vh;
+        display: block;
+        opacity: 0;
+        transition: opacity 1.2s ease;
+      }
+      #vanta-canvas.ready { opacity: 1; }
     </style>
 </head>
 <body>
@@ -50,8 +57,9 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/vanta/0.5.24/vanta.waves.min.js"></script>
 
     <script>
+        const vantaEl = document.getElementById("vanta-canvas");
         const vantaEffect = VANTA.WAVES({
-            el: "#vanta-canvas",
+            el: vantaEl,
             mouseControls: true,
             touchControls: true,
             gyroControls: false,
@@ -65,46 +73,60 @@
             waveSpeed: 0.6,
             zoom: 0.75
         });
+        requestAnimationFrame(() => vantaEl.classList.add("ready"));
 
+        const HUE_PER_SECOND = 0.03;
         const colorHelper = new THREE.Color();
-        let hue = 0;
-        function animateLoop() {
-            hue += 0.0005; 
-            if (hue > 1) hue = 0;
-            colorHelper.setHSL(hue, 0.6, 0.15);
-            vantaEffect.setOptions({ color: colorHelper.getHex() });
+        // Vanta's onUpdate reads options.color every frame; setOptions would also rerun its mouse handler.
+        function animateLoop(now) {
+            colorHelper.setHSL((now / 1000 * HUE_PER_SECOND) % 1, 0.6, 0.15);
+            vantaEffect.options.color = colorHelper.getHex();
             requestAnimationFrame(animateLoop);
         }
-        animateLoop();
-                
-        const SENSITIVITY_X = 20; 
-        
-        const BETA_MIN = 0;  
-        const BETA_MAX = 60; 
+        requestAnimationFrame(animateLoop);
 
-        let targetX = window.innerWidth / 2;
-        let targetY = window.innerHeight / 2;
+        const SENSITIVITY_X = 20;
+        const BETA_MIN = 0;
+        const BETA_MAX = 60;
+        let gyroActive = false;
 
-        window.addEventListener("deviceorientation", (event) => {
-            if (!event) return;
+        function onOrientation(event) {
+            if (event.beta === null || event.gamma === null) return;
+            if (!gyroActive) {
+                gyroActive = true;
+                // Vanta cannot switch touch control off after init, so the listeners it added are removed the way its destroy() does.
+                window.removeEventListener("touchstart", vantaEffect.windowTouchWrapper);
+                window.removeEventListener("touchmove", vantaEffect.windowTouchWrapper);
+            }
 
-            const gamma = event.gamma || 0;
-            const beta = event.beta || 0;
-
-            targetX = (window.innerWidth / 2) + (gamma * SENSITIVITY_X);
-
-            let safeBeta = Math.max(BETA_MIN, Math.min(BETA_MAX, beta));
-            let percentY = (safeBeta - BETA_MIN) / (BETA_MAX - BETA_MIN);
-
-            targetY = window.innerHeight * percentY;
+            const targetX = (window.innerWidth / 2) + (event.gamma * SENSITIVITY_X);
+            const safeBeta = Math.max(BETA_MIN, Math.min(BETA_MAX, event.beta));
+            const targetY = window.innerHeight * (safeBeta - BETA_MIN) / (BETA_MAX - BETA_MIN);
 
             document.dispatchEvent(new MouseEvent("mousemove", {
                 clientX: targetX,
                 clientY: targetY,
                 bubbles: true
             }));
-        });
+        }
 
+        // iOS sends orientation events only after a permission request made inside a tap.
+        if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+            const askOnce = (event) => {
+                if (event.target.closest(".back-btn")) return;
+                document.removeEventListener("touchend", askOnce);
+                document.removeEventListener("click", askOnce);
+                DeviceOrientationEvent.requestPermission()
+                    .then(state => {
+                        if (state === "granted") window.addEventListener("deviceorientation", onOrientation);
+                    })
+                    .catch(() => { });
+            };
+            document.addEventListener("touchend", askOnce);
+            document.addEventListener("click", askOnce);
+        } else {
+            window.addEventListener("deviceorientation", onOrientation);
+        }
     </script>
 </body>
 </html>
