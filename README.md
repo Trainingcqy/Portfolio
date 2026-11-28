@@ -1,6 +1,6 @@
 # Portfolio | Trainingcqy
 
-响应式个人主页与摄影图库，配色、字体与导航沿用 TechNews Intelligence 的前端。
+响应式个人主页与摄影图库，配色与字体沿用 TechNews Intelligence 的前端。
 
 **在线访问**: [https://trainingcqy.com](https://trainingcqy.com)
 
@@ -10,8 +10,8 @@
 
 ### 核心特性
 
-- **浅色/深色主题** — 默认跟随系统，右上角可手动切换并记住选择
-- **响应式导航** — 桌面端顶部导航栏，移动端底部导航栏
+- **浅色/深色主题** — 跟随系统设置
+- **响应式导航** — 桌面端顶部导航栏，移动端底部悬浮导航栏，均为毛玻璃质感
 - **Canvas 粒子背景** — 首页使用 Canvas 绘制粒子效果，响应鼠标移动
 - **瀑布流图库** — CSS Multi-column 实现
 - **基础 SEO** — Meta Description / Open Graph / Canonical / Sitemap / Robots.txt
@@ -36,8 +36,7 @@
 ├── index.html          # 首页 — 个人概览
 ├── gallery.html        # 摄影图库 — CSS 瀑布流
 ├── visuals.html        # 视觉效果 — Vanta.js Waves 动态背景
-├── style.css           # 公共样式 — 主题变量 / 导航 / 主题切换 / 响应式
-├── theme.js            # 主题切换 — 记住手动选择，未选择时跟随系统
+├── style.css           # 公共样式 — 主题变量 / 导航 / 响应式
 ├── convert_img.py      # 图像处理脚本 — JPG/PNG → WebP 转换 + 缩放
 ├── img/                # 静态图片资源 (WebP 格式)
 │   ├── avatar.webp     # 头像
