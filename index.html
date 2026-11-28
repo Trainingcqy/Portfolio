@@ -19,23 +19,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,600&family=Noto+Sans+SC:wght@400;500;700&display=swap"
         rel="stylesheet">
     <link rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=dark_mode,home,light_mode,photo_library&display=swap" />
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=home,photo_library&display=swap" />
     <link rel="stylesheet" href="style.css">
-    <script>
-        (function () {
-            let theme = "";
-            try {
-                theme = localStorage.getItem("theme");
-            } catch {
-                theme = "";
-            }
-            if (theme !== "dark" && theme !== "light") {
-                theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-            }
-            document.documentElement.dataset.theme = theme;
-            document.documentElement.style.colorScheme = theme;
-        })();
-    </script>
 
     <style>
         :root {
@@ -44,15 +29,10 @@
         }
 
         @media (prefers-color-scheme: dark) {
-            :root:not([data-theme="light"]) {
+            :root {
                 --rain-veil: rgba(10, 25, 47, 0.4);
                 --rain-drop: 174, 194, 224;
             }
-        }
-
-        :root[data-theme="dark"] {
-            --rain-veil: rgba(10, 25, 47, 0.4);
-            --rain-drop: 174, 194, 224;
         }
 
         .main-content {
@@ -162,10 +142,6 @@
         <a href="gallery.html" class="nav-item">摄影</a>
     </nav>
 
-    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换深色模式" aria-pressed="false">
-        <span class="material-symbols-outlined"></span>
-    </button>
-
     <main class="main-content">
         <div class="profile-section">
             <a href="javascript:void(0);" onclick="toggleRain()" style="text-decoration: none;">
@@ -182,11 +158,11 @@
 
     <nav class="bottom-nav">
         <a href="#" class="bottom-nav-item active">
-            <div class="icon-container"><span class="material-symbols-outlined">home</span></div>
+            <span class="material-symbols-outlined">home</span>
             <span>首页</span>
         </a>
         <a href="gallery.html" class="bottom-nav-item">
-            <div class="icon-container"><span class="material-symbols-outlined">photo_library</span></div>
+            <span class="material-symbols-outlined">photo_library</span>
             <span>摄影</span>
         </a>
     </nav>
@@ -195,7 +171,6 @@
     <canvas id="rainCanvas"></canvas>
     <audio id="bgm" loop preload="none"></audio>
 
-    <script src="theme.js"></script>
     <script>
         function clearActiveStates() {
             document.body.style.visibility = 'hidden';
@@ -493,7 +468,7 @@
         }
 
         buildRainColors();
-        new MutationObserver(buildRainColors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', buildRainColors);
 
         window.addEventListener('resize', () => {
             if (rainId) fitRain();
